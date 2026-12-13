@@ -94,7 +94,7 @@ export async function importZernioHistoryPage(
   const url = new URL(`${creds.baseUrl}/v1/inbox/conversations/${encodeURIComponent(c.id)}/messages`);
   url.searchParams.set("accountId", input.accountId);
   url.searchParams.set("sortOrder", "asc");
-  url.searchParams.set("limit", "100");
+  url.searchParams.set("limit", "20");
   if (input.cursor.messageCursor) url.searchParams.set("cursor", input.cursor.messageCursor);
   const result = await page<Message>(url, creds.apiKey);
   if (result.pagination?.hasMore && !result.pagination.nextCursor) throw new Error("zernio_history_cursor_missing");
