@@ -421,21 +421,19 @@ export function CanalParceiroClient() {
 
       {conectado && (
         <Card className="flex flex-col gap-2 p-4">
-          <h3 className="text-sm font-semibold">Importar conversas anteriores</h3>
+          <h3 className="text-sm font-semibold">{t("Importar conversas anteriores")}</h3>
           <p className="text-xs text-muted-foreground">
-            Busca até 180 dias de conversas individuais disponíveis no provedor. As mensagens
-            antigas não entram na fila, não acordam a IA e não são duplicadas. Mídias antigas
-            sem arquivo disponível aparecem como marcador.
+            {t("Busca até 180 dias de conversas individuais disponíveis no provedor. As mensagens antigas não entram na fila, não acordam a IA e não são duplicadas. Mídias antigas sem arquivo disponível aparecem como marcador.")}
           </p>
           <div>
             <Button variant="outline" disabled={importandoHistorico} onClick={() => void importarHistorico()}>
-              {importandoHistorico ? "Importando…" : "Importar histórico"}
+              {importandoHistorico ? t("Importando…") : t("Importar histórico")}
             </Button>
           </div>
           {importandoHistorico && (
             <p role="status" className="text-xs text-muted-foreground">
-              Páginas: {progressoHistorico.conversas} · mensagens novas: {progressoHistorico.mensagens}
-              {" · "}já existentes: {progressoHistorico.existentes}
+              {t("Páginas:")} {progressoHistorico.conversas} · {t("mensagens novas:")} {progressoHistorico.mensagens}
+              {" · "}{t("já existentes:")} {progressoHistorico.existentes}
             </p>
           )}
         </Card>
