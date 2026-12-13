@@ -217,11 +217,14 @@ export function CanalParceiroClient() {
     if (!estado?.channel_session_id || importandoHistorico) return;
     setImportandoHistorico(true);
     const chave = `historico-parceiro:${estado.channel_session_id}`;
-    const salvo = window.localStorage.getItem(chave);
-    let cursor: { listCursor?: string; index: number; messageCursor?: string } | null =
-      salvo ? JSON.parse(salvo) as { listCursor?: string; index: number; messageCursor?: string } : { index: 0 };
+    let cursor: { listCursor?: string; index: number; messageCursor?: string } | null = { index: 0 };
     let conversas = 0, mensagens = 0, existentes = 0;
     try {
+      const salvo = window.localStorage.getItem(chave);
+      if (salvo) {
+        try { cursor = JSON.parse(salvo) as typeof cursor; }
+        catch { window.localStorage.removeItem(chave); }
+      }
       do {
         const r = await apiClient.post<{ data: {
           cursor: typeof cursor; imported: number; existing: number; skipped: number;
