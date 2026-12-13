@@ -6,7 +6,7 @@ import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { findPartnerSession } from "@/lib/channels/connect";
-import { importZernioHistoryPage } from "@/lib/channels/zernio/historico-import";
+import { importPartnerHistoryPage } from "@/lib/channels/historico-parceiro";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { audit } from "@/lib/audit";
 
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!session || session.archivedAt || !session.accountId)
     return fail("state_conflict", "Conecte o número parceiro antes de importar.", 409, { requestId });
   try {
-    const result = await importZernioHistoryPage(admin, {
+    const result = await importPartnerHistoryPage(admin, {
       organizationId: auth.org.orgId, sessionId: session.id, accountId: session.accountId,
       cursor: parsed.data.cursor ?? { index: 0 }, days: parsed.data.days,
     });
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       action: "channel.historico_import_started",
       actorUserId: auth.user.id, organizationId: auth.org.orgId,
       resourceType: "channel_session", resourceId: session.id, requestId,
-      metadata: { origem: "zernio", gravadas: result.imported, existentes: result.existing },
+      metadata: { origem: "parceiro", gravadas: result.imported, existentes: result.existing },
     });
     return ok(result, { requestId });
   } catch (error) {
