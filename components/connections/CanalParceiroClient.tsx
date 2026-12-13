@@ -226,9 +226,9 @@ export function CanalParceiroClient() {
         catch { window.localStorage.removeItem(chave); }
       }
       do {
-        const r = await apiClient.post<{ data: {
+        const r: { data: {
           cursor: typeof cursor; imported: number; existing: number; skipped: number;
-        } }>("/api/v1/channels/partner/historico", { days: 180, cursor });
+        } } = await apiClient.post("/api/v1/channels/partner/historico", { days: 180, cursor });
         mensagens += r.data.imported;
         existentes += r.data.existing;
         conversas += 1;
