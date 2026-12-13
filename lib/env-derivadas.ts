@@ -16,7 +16,6 @@
  * pela validação do boot.
  */
 import { createHmac } from "node:crypto";
-import { CHAVES_CANAL_BASE64 } from "@/lib/channels/chaves-ambiente";
 
 const vazio = (nome: string) => !process.env[nome] || process.env[nome]!.trim() === "";
 
@@ -47,7 +46,7 @@ export function preencherVariaveisDerivadas(): void {
   const derivar = (rotulo: string) => createHmac("sha256", raiz).update(`dutorama:${rotulo}`).digest();
 
   const hex = ["INTERNAL_SECRET", "IMPERSONATE_COOKIE_SECRET", "LGPD_SIGNING_KEY", "NUVEMSHOP_OAUTH_ENCRYPTION_KEY"];
-  const base64 = ["AI_CRED_AES_KEY", "CPF_ENCRYPTION_KEY", ...CHAVES_CANAL_BASE64];
+  const base64 = ["AI_CRED_AES_KEY", "CPF_ENCRYPTION_KEY", "WAHA_BYO_ENCRYPTION_KEY"];
   for (const nome of hex) if (vazio(nome)) process.env[nome] = derivar(nome).toString("hex");
   for (const nome of base64) if (vazio(nome)) process.env[nome] = derivar(nome).toString("base64");
 }
