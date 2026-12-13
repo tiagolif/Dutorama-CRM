@@ -64,6 +64,7 @@ export async function importZernioHistoryPage(
   if (input.cursor.listCursor) base.searchParams.set("cursor", input.cursor.listCursor);
   const list = await page<Conversation>(base, creds.apiKey);
   if ((list.meta?.accountsFailed ?? 0) > 0) throw new Error("zernio_history_account_unavailable");
+  if (list.pagination?.hasMore && !list.pagination.nextCursor) throw new Error("zernio_history_cursor_missing");
   const conversations = list.data ?? [];
   if (input.cursor.index >= conversations.length) {
     if (list.pagination?.hasMore && list.pagination.nextCursor) {
@@ -96,6 +97,7 @@ export async function importZernioHistoryPage(
   url.searchParams.set("limit", "100");
   if (input.cursor.messageCursor) url.searchParams.set("cursor", input.cursor.messageCursor);
   const result = await page<Message>(url, creds.apiKey);
+  if (result.pagination?.hasMore && !result.pagination.nextCursor) throw new Error("zernio_history_cursor_missing");
   const messages = result.messages ?? [];
   const cutoff = Date.now() - input.days * 86400000;
   const valid = messages.filter(m =>
