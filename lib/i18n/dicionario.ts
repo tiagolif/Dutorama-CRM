@@ -43,6 +43,12 @@ import { TEXTOS_CONTRATACAO } from "./contratacao";
 type Traducoes = Record<string, Partial<Record<Exclude<Idioma, "pt-BR">, string>>>;
 
 export const DICIONARIO: Traducoes = {
+  "Importar conversas anteriores": { es: "Importar conversaciones anteriores" },
+  "Busca até 180 dias de conversas individuais disponíveis no provedor. As mensagens antigas não entram na fila, não acordam a IA e não são duplicadas. Mídias antigas sem arquivo disponível aparecem como marcador.": { es: "Busca hasta 180 días de conversaciones individuales disponibles en el proveedor. Los mensajes anteriores no entran en la cola, no activan la IA y no se duplican. Los archivos multimedia antiguos no disponibles aparecen como marcador." },
+  "Importar histórico": { es: "Importar historial" },
+  "Páginas:": { es: "Páginas:" },
+  "mensagens novas:": { es: "mensajes nuevos:" },
+  "já existentes:": { es: "ya existentes:" },
   ...TEXTOS_CONTRATACAO,
   ...TEXTOS_CADENCIAS_ORIGINAIS,
   ...TEXTOS_CADENCIAS,
