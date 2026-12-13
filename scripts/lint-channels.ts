@@ -56,6 +56,9 @@ const ALLOWED = [
   /^lib\/waha\//,
   // Saída de `supabase gen types`: os nomes são COLUNAS. Editar à mão é o defeito.
   /^lib\/database\.types\.ts$/,
+  // O bootstrap precisa nomear a variável de ambiente para derivar a chave;
+  // não consulta a identidade do canal nem envia mensagens.
+  /^lib\/env-derivadas\.ts$/,
 ];
 
 /**

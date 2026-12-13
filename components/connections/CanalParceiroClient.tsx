@@ -123,6 +123,8 @@ export function CanalParceiroClient() {
   const [apiKey, setApiKey] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [recemConectado, setRecemConectado] = useState<Conectado | null>(null);
+  const [importandoHistorico, setImportandoHistorico] = useState(false);
+  const [progressoHistorico, setProgressoHistorico] = useState({ conversas: 0, mensagens: 0, existentes: 0 });
   const [coexistencia, setCoexistencia] = useState(true);
   const [abrindo, setAbrindo] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
@@ -208,6 +210,38 @@ export function CanalParceiroClient() {
       toast.error(e instanceof Error ? t(e.message) : t("Não foi possível conectar."));
     } finally {
       setSalvando(false);
+    }
+  };
+
+  const importarHistorico = async () => {
+    if (!estado?.channel_session_id || importandoHistorico) return;
+    setImportandoHistorico(true);
+    const chave = `historico-parceiro:${estado.channel_session_id}`;
+    let cursor: { listCursor?: string; index: number; messageCursor?: string } | null = { index: 0 };
+    let conversas = 0, mensagens = 0, existentes = 0;
+    try {
+      const salvo = window.localStorage.getItem(chave);
+      if (salvo) {
+        try { cursor = JSON.parse(salvo) as typeof cursor; }
+        catch { window.localStorage.removeItem(chave); }
+      }
+      do {
+        const r: { data: {
+          cursor: typeof cursor; imported: number; existing: number; skipped: number;
+        } } = await apiClient.post("/api/v1/channels/partner/historico", { days: 180, cursor });
+        mensagens += r.data.imported;
+        existentes += r.data.existing;
+        conversas += 1;
+        cursor = r.data.cursor;
+        if (cursor) window.localStorage.setItem(chave, JSON.stringify(cursor));
+        else window.localStorage.removeItem(chave);
+        setProgressoHistorico({ conversas, mensagens, existentes });
+      } while (cursor);
+      toast.success(`Histórico importado: ${mensagens} mensagens novas, ${existentes} já existentes.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Importação interrompida. Clique para retomar.");
+    } finally {
+      setImportandoHistorico(false);
     }
   };
 
@@ -384,6 +418,26 @@ export function CanalParceiroClient() {
           </div>
         )}
       </Card>
+
+      {conectado && (
+        <Card className="flex flex-col gap-2 p-4">
+          <h3 className="text-sm font-semibold">{t("Importar conversas anteriores")}</h3>
+          <p className="text-xs text-muted-foreground">
+            {t("Busca até 180 dias de conversas individuais disponíveis no provedor. As mensagens antigas não entram na fila, não acordam a IA e não são duplicadas. Mídias antigas sem arquivo disponível aparecem como marcador.")}
+          </p>
+          <div>
+            <Button variant="outline" disabled={importandoHistorico} onClick={() => void importarHistorico()}>
+              {importandoHistorico ? t("Importando…") : t("Importar histórico")}
+            </Button>
+          </div>
+          {importandoHistorico && (
+            <p role="status" className="text-xs text-muted-foreground">
+              {t("Páginas:")} {progressoHistorico.conversas} · {t("mensagens novas:")} {progressoHistorico.mensagens}
+              {" · "}{t("já existentes:")} {progressoHistorico.existentes}
+            </p>
+          )}
+        </Card>
+      )}
 
       {/* Só depois de conectar: antes disso não há URL nem segredo a mostrar, e
           um passo 2 vazio faz parecer que falta algo que ainda não podia existir. */}
