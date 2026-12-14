@@ -234,7 +234,7 @@ export function CanalParceiroClient() {
             r = await apiClient.post("/api/v1/channels/partner/historico", { days: 180, cursor });
             break;
           } catch (e) {
-            if (!(e instanceof Error) || !e.message.includes("zernio_history_http_429") || tentativa >= 5) throw e;
+            if (!(e instanceof Error) || !e.message.includes("_history_http_429") || tentativa >= 5) throw e;
             // O provedor limita rajadas. Reenvia o mesmo cursor, sem perder a página.
             await new Promise(resolve => setTimeout(resolve, Math.min(15000 * 2 ** tentativa, 120000)));
           }
